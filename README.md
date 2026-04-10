@@ -1,60 +1,92 @@
-Linux Process Management (Real-World Troubleshooting)
+# ⚙️ Linux Process Management System
 
-Simulated production scenario: Diagnosing and resolving high CPU usage causing system unresponsiveness.
+## 📌 Overview
+This project demonstrates real-world Linux process monitoring and troubleshooting.
 
+It focuses on identifying high CPU usage, analyzing system processes, and resolving performance issues without restarting the system.
 
-Problem
-A Linux server became slow and unresponsive. SSH sessions were lagging. Services were degraded. The goal was to identify the culprit process, investigate its behavior, and restore normal system performance without a reboot.
+---
 
-Investigation
-bash# Step 1: Get a real-time overview of CPU usage
+## 🧠 Key Concepts Covered
+- Process Monitoring (top, ps)
+- Process Investigation (PID, PPID analysis)
+- Process Control (kill, renice)
+- Zombie Process Detection
+- CPU Usage Analysis
+- Troubleshooting Workflow
+
+---
+
+## 🚨 Problem Scenario
+A Linux system became slow and unresponsive:
+- SSH sessions were lagging
+- Services were degraded
+- CPU usage was abnormally high
+
+Goal:
+- Identify the problematic process
+- Investigate root cause
+- Restore system performance
+
+---
+
+## 🔍 Investigation Steps
+
+### 1. Monitor system usage
 top
 
-# Step 2: Sort all processes by CPU consumption
+### 2. Find high CPU processes
 ps aux --sort=-%cpu | head -20
 
-# Step 3: Identify the exact process and its parent
+### 3. Analyze process hierarchy
 ps -eo pid,ppid,cmd,%mem,%cpu --sort=-%cpu | head -10
 
-# Step 4: Check if it's a zombie
+### 4. Detect zombie processes
 ps aux | awk '$8=="Z"'
-Key observation: top revealed a process holding 95% CPU continuously for over 10 minutes — a clear sign of a runaway or stuck process, not normal load.
 
-Solution
-bash# Get the PID of the offending process
-ps aux | grep <process-name>
+Observation:
+A process was consuming ~95% CPU continuously, indicating a stuck or looping process.
 
-# Terminate it forcefully
+---
+
+## 🛠️ Solution Approach
+
+Get process ID
+ps aux | grep <process_name>
+
+Graceful termination
+kill -15 <PID>
+
+Force termination (if needed)
 kill -9 <PID>
 
-# OR reduce its priority without killing (graceful approach)
+Reduce priority (alternative)
 renice +10 -p <PID>
 
-# Verify it's gone
-ps aux | grep <PID>
-After termination, CPU dropped back to normal within seconds. System responsiveness was restored.
+Verify
+ps aux | grep <process_name>
 
-Commands Used
-CommandPurposetopLive system monitor (CPU, memory, processes)ps auxSnapshot of all running processesps -eo pid,ppid,cmd,%cpu,%memCustom process listingkill -9 <PID>Force-kill a process by IDrenice +10 -p <PID>Lower process scheduling priorityhtopInteractive process viewerjobsList background jobs in current shellbg / fgMove jobs to background or foreground&Run a command in the background
+Result:
+CPU usage normalized and system performance restored.
 
-Real Scenario
-During a routine check, I noticed the system was unresponsive. Running top showed a process consuming 95% CPU continuously — a Python script that had entered an infinite loop due to a missing exit condition.
-Rather than rebooting, I used ps aux to confirm the PID, then terminated it with kill -9. The system recovered immediately. I then investigated the script's logic, added a loop timeout, and tested it safely using renice before deploying again.
-This experience showed me how critical it is to investigate before acting — a hard kill is sometimes necessary, but understanding why a process went rogue is what prevents it from happening again.
+---
 
-Learning
+## 📊 Commands Used
 
-kill -9 is a last resort. Try kill -15 (SIGTERM) first to allow graceful shutdown.
-renice is powerful for performance management without stopping a service.
-top in batch mode (top -b -n1) can be scripted to capture snapshots.
-Zombie processes can't be killed directly — you must kill the parent process.
-Always verify after termination using ps aux | grep <PID>.
+top – Real-time monitoring  
+ps aux – Process listing  
+ps -eo – Detailed process view  
+kill – Terminate process  
+renice – Adjust priority  
+htop – Interactive monitoring  
+jobs – Background jobs  
+bg / fg – Job control  
+& – Run process in background  
 
+---
 
-Scripts
-ScriptDescriptionscripts/monitor_cpu.shLists top 10 CPU-consuming processesscripts/kill_high_cpu.shInteractive script to terminate a process by PID
+## 📂 Project Structure
 
-Folder Structure
 linux-process-management/
 ├── README.md
 ├── scripts/
@@ -65,3 +97,52 @@ linux-process-management/
 │   └── zombie_process.md
 └── outputs/
     └── top_output.txt
+
+---
+
+## 📜 Scripts
+
+monitor_cpu.sh – Lists top CPU-consuming processes  
+kill_high_cpu.sh – Terminates process using PID  
+
+---
+
+## 📈 Output
+
+Generated using:
+top -b -n1 > outputs/top_output.txt
+
+---
+
+## 🎯 Real Scenario
+
+A Python script entered an infinite loop due to a missing exit condition.
+
+Steps taken:
+- Identified using top
+- Verified using ps
+- Terminated using kill -9
+- Fixed script logic
+
+---
+
+## 📚 Learning
+
+- Use kill -15 before kill -9  
+- High CPU usually means a bug  
+- renice helps control load  
+- Zombie processes require parent handling  
+- Always verify after action  
+
+---
+
+## 🚀 Future Improvements
+- Add automation using cron
+- Add alerting system
+- Integrate monitoring tools
+
+---
+
+## 👨‍💻 Author
+Kapil Kumbhare  
+Linux | DevOps | Cloud Enthusiast
