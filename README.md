@@ -87,6 +87,7 @@ bg / fg – Job control
 
 ## 📂 Project Structure
 
+```bash
 linux-process-management/
 ├── README.md
 ├── scripts/
@@ -97,7 +98,7 @@ linux-process-management/
 │   └── zombie_process.md
 └── outputs/
     └── top_output.txt
-
+```
 ---
 
 ## 📜 Scripts
